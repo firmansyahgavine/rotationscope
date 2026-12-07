@@ -1,7 +1,7 @@
 # RotationScope — Solana Narrative Rotation Tracker
 
 **Live demo:** https://firmansyahgavine.github.io/rotationscope/
-**Demo video (≤3 min):** TODO (YouTube/Loom/X link here)
+**Demo video (1:57, ≤3 min):** [demo-video.mp4](https://github.com/firmansyahgavine/rotationscope/blob/main/demo-video.mp4) — English narration, screencast of the live dashboard (rotation note, narrative table, on-chain pool confirmation, mobile view).
 
 Which Solana narratives are gaining market share this week — and is on-chain pool activity confirming the move? RotationScope tracks 11 narratives that dominate Solana's on-chain economy (AI & AI Agents, DePIN, RWA, Memecoins, DeFi, DEX, Perps, Liquid Staking, Gaming, Payments, Oracles), computes each one's share of the tracked narrative market cap, ranks 24h momentum, measures share rotation against the previous snapshot, and auto-writes a short "rotation note" a reader can share. A Solana pool panel (trending + newest pools) provides the on-chain confirmation layer.
 
@@ -9,7 +9,9 @@ Built from scratch during the hackathon (December 2026) for the **Coingecko API 
 
 ## Screenshots
 
-TODO: add 2–4 screenshots/GIFs of the dashboard (narrative table, rotation note, pool panel).
+![RotationScope dashboard — live data, rotation note and narrative table](shots/live-desktop.png)
+![RotationScope dashboard — full page, including trending and newest Solana pools](shots/live-full.png)
+![RotationScope on mobile](shots/live-mobile.png)
 
 ## Setup
 
