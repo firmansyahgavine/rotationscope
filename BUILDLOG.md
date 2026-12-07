@@ -26,8 +26,18 @@
 3. Optional build-in-public X posts (his phone), tagging @coingecko_api and @superteam.
 
 **Agent steps (next runs):**
-1. Create the public GitHub repo once v1 is solid and push (repo not created yet, per plan).
-2. Deploy the static site (GitHub Pages or similar) and fill the live-demo link in the README.
+1. ~~Create the public GitHub repo once v1 is solid and push~~ — **DONE 2026-12-07**: https://github.com/firmansyahgavine/rotationscope (see "Update — repo + live deploy" below).
+2. ~~Deploy the static site (GitHub Pages or similar) and fill the live-demo link in the README~~ — **DONE 2026-12-07**: https://firmansyahgavine.github.io/rotationscope/ (GitHub Pages from `main`); README live-demo link filled.
 3. When the Analyst key lands: switch verification to pro-api endpoints, add the Analyst-only onchain megafilter view (e.g. newest Solana pools filtered by liquidity), and re-capture a fresh snapshot.
 4. Record the ≤3-minute demo video (screencast): problem → live dashboard → rotation note → pool confirmation → how to run it from the README. Script in a follow-up file.
 5. Add 2–4 screenshots/GIFs to the README; final pre-submission check against the listing's "What to submit" list.
+
+## Update — repo + live deploy (2026-12-07, second run)
+
+- **Secret check before push:** no `.env` file exists in the tree; `.env.example` and `config.js` contain empty keys only; `.gitignore` covers `.env` and `config.generated.js`; the staged diff was grepped for key material — clean. Only `.env.example` (empty) was committed.
+- **Small fix:** `index.html` loaded `/config.generated.js` with an absolute path, which would 404 noisily on a project-subpath Pages deployment — changed to a relative path (still served correctly by the local dev server). Added an empty `.nojekyll` so Pages serves the tree as-is.
+- **Repo created + pushed:** https://github.com/firmansyahgavine/rotationscope (public, `main`, initial commit `adb7335`).
+- **Deployed:** GitHub Pages from `main` / root. Live URL: https://firmansyahgavine.github.io/rotationscope/
+- **Live verification (headless Chromium render of the Pages URL):** badge read **"LIVE DATA — Coingecko API · captured 2026-12-07T05:54:13.971Z"** — the Pages deployment runs fully client-side in live public-API mode (no server key involved); 11 narrative rows, 10 trending pools, 10 newest pools rendered; rotation note auto-written from live figures; SOL pulse populated. (If the public API rate-limits a visitor, the app falls back to the labelled bundled snapshot, as designed.)
+- **Screenshots:** `shots/live-desktop.png` (1280×1000), `shots/live-full.png` (1280×2600), `shots/live-mobile.png` (420×950) — captured from the live Pages URL.
+- **Still open:** demo video (≤3 min) — deliberately not part of this run; Analyst-key verification once the key arrives by email; final Superteam submission is the owner's tap from his signed-in session.
