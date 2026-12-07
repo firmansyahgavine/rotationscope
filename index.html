@@ -56,8 +56,17 @@
     <tbody id="new-pools"></tbody>
   </table>
 
+  <div id="analyst-section" style="display:none">
+    <h2>Analyst view — newest Solana pools with real liquidity (CoinGecko Megafilter)</h2>
+    <p class="sub">Analyst-plan-only endpoint: Solana pools filtered server-side to at least $50K reserve via the CoinGecko Onchain Megafilter, newest first. This panel appears only when an Analyst API key is configured.</p>
+    <table>
+      <thead><tr><th>#</th><th>Pool</th><th>24h volume</th><th>Liquidity (reserve)</th><th>Created</th></tr></thead>
+      <tbody id="analyst-pools"></tbody>
+    </table>
+  </div>
+
   <footer>
-    Data provided by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> (categories &amp; markets API) and
+    Data provided by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> (categories, markets &amp; onchain Megafilter APIs) and
     <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a> (CoinGecko's on-chain DEX data for Solana).
     Share = a narrative's market cap as a percentage of the tracked narrative universe (11 categories). Share Δ compares against the
     previous snapshot stored in your browser. Built for the Coingecko API × Superteam Solana Hackathon (Long Tail — Analytics track), December 2026.

@@ -2,6 +2,7 @@
 // Clean adapter design:
 //   LiveCoingeckoAdapter  -> real Coingecko API calls (pro base + key header when a key is configured, else public API)
 //   GeckoTerminalAdapter  -> Coingecko's onchain API (GeckoTerminal), Solana network pools, no key needed
+//   AnalystAdapter        -> Coingecko Pro-only onchain megafilter (Analyst plan), active only when a key is configured
 //   DemoAdapter           -> bundled REAL captured snapshot (js/demo-data.js), used only when live calls fail, always labelled
 //   DataService           -> tries live first, falls back to demo; manages the snapshot store for rotation deltas
 //   InsightEngine         -> pure math: narrative share, rotation deltas, momentum leaders, auto-written note
@@ -89,6 +90,26 @@
       .then(function (j) { return (j.data || []).slice(0, 10).map(normalizePool); });
   };
 
+  // ---------- Analyst adapter (Coingecko Pro-only onchain megafilter) ----------
+  // Megafilter is an Analyst-plan-and-above endpoint. Without a configured key
+  // it resolves to null (feature absent, not an error); the dashboard renders
+  // the Analyst panel only when this returns pools.
+  var MEGAFILTER_MIN_RESERVE_USD = 50000;
+  function AnalystAdapter() {}
+  AnalystAdapter.prototype.fetchFilteredNewPools = function () {
+    var c = cfg();
+    if (!c.COINGECKO_API_KEY) return Promise.resolve(null);
+    var url = c.CG_PRO_BASE + "/onchain/pools/megafilter?page=1&networks=solana&reserve_in_usd_min=" + MEGAFILTER_MIN_RESERVE_USD;
+    return fetch(url, { headers: { Accept: "application/json", "x-cg-pro-api-key": c.COINGECKO_API_KEY } })
+      .then(function (r) { if (!r.ok) throw new Error("Coingecko megafilter HTTP " + r.status); return r.json(); })
+      .then(function (j) {
+        // Liquidity floor is applied server-side by the megafilter; present newest first.
+        return (j.data || []).map(normalizePool)
+          .sort(function (a, b) { return String(b.pool_created_at || "").localeCompare(String(a.pool_created_at || "")); })
+          .slice(0, 10);
+      });
+  };
+
   // ---------- Demo adapter (bundled real snapshot) ----------
   function DemoAdapter() {}
   DemoAdapter.prototype.fetchDashboard = function () {
@@ -119,13 +140,17 @@
 
   // ---------- Data service ----------
   var DataService = {
-    // Returns { source: 'live'|'cached-demo', captured_at, categories, sol, trending_pools, new_pools, previous }
+    // Returns { source: 'live'|'cached-demo', captured_at, categories, sol, trending_pools, new_pools, analyst_pools|null, previous }
     getDashboard: function () {
       var cg = new LiveCoingeckoAdapter();
       var gt = new GeckoTerminalAdapter();
-      return Promise.all([cg.fetchCategories(), cg.fetchSol(), gt.fetchPools("trending"), gt.fetchPools("new")])
+      var analyst = new AnalystAdapter();
+      // The Analyst megafilter is optional: its failure (or no key configured)
+      // must never drag the whole dashboard into the demo fallback.
+      var analystPools = analyst.fetchFilteredNewPools().catch(function () { return null; });
+      return Promise.all([cg.fetchCategories(), cg.fetchSol(), gt.fetchPools("trending"), gt.fetchPools("new"), analystPools])
         .then(function (parts) {
-          var dash = { source: "live", captured_at: new Date().toISOString(), categories: parts[0], sol: parts[1], trending_pools: parts[2], new_pools: parts[3] };
+          var dash = { source: "live", captured_at: new Date().toISOString(), categories: parts[0], sol: parts[1], trending_pools: parts[2], new_pools: parts[3], analyst_pools: parts[4] };
           dash.previous = SnapshotStore.load();
           SnapshotStore.save({ captured_at: dash.captured_at, categories: dash.categories, sol: dash.sol });
           return dash;
@@ -198,7 +223,7 @@
   }
   function fmtPct(n) { return (n === null || n === undefined || isNaN(n)) ? "n/a" : (n >= 0 ? "+" : "") + Number(n).toFixed(2) + "%"; }
 
-  var api = { TRACKED: TRACKED, LiveCoingeckoAdapter: LiveCoingeckoAdapter, GeckoTerminalAdapter: GeckoTerminalAdapter, DemoAdapter: DemoAdapter, SnapshotStore: SnapshotStore, DataService: DataService, InsightEngine: InsightEngine, fmtUsd: fmtUsd, fmtPct: fmtPct };
+  var api = { TRACKED: TRACKED, LiveCoingeckoAdapter: LiveCoingeckoAdapter, GeckoTerminalAdapter: GeckoTerminalAdapter, AnalystAdapter: AnalystAdapter, DemoAdapter: DemoAdapter, SnapshotStore: SnapshotStore, DataService: DataService, InsightEngine: InsightEngine, fmtUsd: fmtUsd, fmtPct: fmtPct };
   global.RotationScope = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

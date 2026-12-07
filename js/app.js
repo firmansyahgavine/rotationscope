@@ -61,6 +61,12 @@
     }
     el("trending-pools").innerHTML = poolRows(dash.trending_pools);
     el("new-pools").innerHTML = poolRows(dash.new_pools);
+
+    // Analyst-only panel: only present when a Pro/Analyst key returned megafilter data.
+    if (dash.analyst_pools && dash.analyst_pools.length) {
+      el("analyst-section").style.display = "";
+      el("analyst-pools").innerHTML = poolRows(dash.analyst_pools);
+    }
   }
 
   el("status").textContent = "Loading live data from Coingecko…";
